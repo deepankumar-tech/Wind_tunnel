@@ -8,7 +8,7 @@ export class Level1Environment {
 
     // Normalized layout definitions (relative to playable tunnel area)
     this.startArea = { x: 0.05, y: 0.62, w: 0.11, h: 0.18 };
-    this.targetArea = { x: 0.84, y: 0.24, w: 0.11, h: 0.18 };
+    this.targetArea = { x: 0.78, y: 0.20, w: 0.16, h: 0.26 };
 
     this.fanBays = [
       { id: 'FAN BAY 01', x: 0.21, y: 0.72, w: 0.11, h: 0.12 },
@@ -23,8 +23,8 @@ export class Level1Environment {
     ];
 
     this.obstacles = [
-      { x: 0.42, y: 0.16, w: 0.04, h: 0.28, label: 'BAFFLE A' },
-      { x: 0.68, y: 0.54, w: 0.04, h: 0.30, label: 'BAFFLE B' },
+      { x: 0.44, y: 0.10, w: 0.035, h: 0.16, label: 'BAFFLE A' },
+      { x: 0.66, y: 0.62, w: 0.035, h: 0.22, label: 'BAFFLE B' },
     ];
 
     // Airflow stream particles

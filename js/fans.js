@@ -20,8 +20,8 @@ export class FanManager {
       nx: bay.x + bay.w / 2,
       ny: bay.y + bay.h / 2,
       radius: 22,
-      angle: idx === 0 ? -Math.PI * 0.35 : -Math.PI * 0.28, // angled up-right
-      strength: 1.0, // 0.3 .. 2.0
+      angle: idx === 0 ? -Math.PI * 0.26 : -Math.PI * 0.22, // aimed smoothly toward target
+      strength: 1.35, // 0.3 .. 2.0
       bladePhase: Math.random() * Math.PI * 2,
       range: 320,
       coneHalfAngle: 0.50,
