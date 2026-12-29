@@ -34,12 +34,48 @@ export class Level1Environment {
       speed: 0.18 + (i % 4) * 0.04,
       length: 28 + (i % 3) * 14,
     }));
+
+    // Success animation state
+    this.successParticles = [];
+    this.successRingRadius = 0;
+    this.successActive = false;
+  }
+
+  triggerSuccess(x, y) {
+    this.successActive = true;
+    this.successRingRadius = 10;
+    this.successParticles = Array.from({ length: 24 }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / 24;
+      const speed = 90 + Math.random() * 140;
+      return {
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 1.0,
+      };
+    });
+  }
+
+  resetSuccess() {
+    this.successActive = false;
+    this.successParticles = [];
+    this.successRingRadius = 0;
   }
 
   update(dt) {
     this.time += dt;
     for (const p of this.flowParticles) {
       p.progress = (p.progress + p.speed * dt) % 1;
+    }
+
+    if (this.successActive) {
+      this.successRingRadius += 160 * dt;
+      for (const sp of this.successParticles) {
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.life = Math.max(0, sp.life - dt * 1.1);
+      }
     }
   }
 
@@ -79,6 +115,32 @@ export class Level1Environment {
     this.#drawObstacles(ctx, toPx);
     this.#drawStartArea(ctx, toPx);
     this.#drawTargetArea(ctx, toPx);
+    this.#drawSuccessAnimation(ctx, toPx);
+  }
+
+  #drawSuccessAnimation(ctx, toPx) {
+    if (!this.successActive) return;
+    const r = toPx(this.targetArea.x, this.targetArea.y, this.targetArea.w, this.targetArea.h);
+    const cx = r.x + r.w / 2;
+    const cy = r.y + r.h / 2;
+
+    ctx.save();
+    if (this.successRingRadius < 180) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, this.successRingRadius, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(52, 211, 153, ${Math.max(0, 1 - this.successRingRadius / 180)})`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    for (const sp of this.successParticles) {
+      if (sp.life <= 0) continue;
+      ctx.fillStyle = `rgba(52, 211, 153, ${sp.life})`;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   #drawStartArea(ctx, toPx) {

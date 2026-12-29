@@ -47,6 +47,8 @@ const closeHowToModal = document.getElementById('closeHowToModal');
 const closeHowToConfirm = document.getElementById('closeHowToConfirm');
 
 const levelCompleteModal = document.getElementById('levelCompleteModal');
+const completionScore = document.getElementById('completionScore');
+const nextLevelBtn = document.getElementById('nextLevelBtn');
 const replayBtn = document.getElementById('replayBtn');
 const completeMenuBtn = document.getElementById('completeMenuBtn');
 
@@ -56,6 +58,7 @@ let lastTimestamp = 0;
 let selectedSector = 'SECTOR 01 — INTAKE';
 let isPlaying = false;
 let levelCompleted = false;
+let resetsUsed = 0;
 
 function handleResize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -75,6 +78,8 @@ function startGame() {
   sound.playClick();
   isPlaying = true;
   levelCompleted = false;
+  resetsUsed = 0;
+  level1.resetSuccess();
   tutorial.reset();
   tutorialBanner.textContent = tutorial.getInstruction();
   skipTutorialBtn.classList.remove('hidden');
@@ -163,11 +168,17 @@ function update(dt) {
       ...level1.obstacles,
     ]);
 
-    if (physics.balls.some((b) => level1.isBallInTarget(b, viewportWidth, viewportHeight))) {
+    const hitBall = physics.balls.find((b) => level1.isBallInTarget(b, viewportWidth, viewportHeight));
+    if (hitBall) {
       levelCompleted = true;
       sound.playClick();
+      level1.triggerSuccess(hitBall.x, hitBall.y);
+      const score = Math.max(300, 1000 - resetsUsed * 100 + (tutorial.active ? 250 : 0));
+      completionScore.textContent = String(score);
       levelCompleteModal.classList.remove('hidden');
     }
+  } else if (isPlaying && levelCompleted) {
+    level1.update(dt);
   }
 }
 
@@ -237,9 +248,18 @@ powerUpBtn.addEventListener('click', () => {
 
 resetBallBtn.addEventListener('click', () => {
   sound.playClick();
+  resetsUsed += 1;
   levelCompleted = false;
+  level1.resetSuccess();
   levelCompleteModal.classList.add('hidden');
   physics.spawnAll(viewportWidth, viewportHeight);
+});
+
+nextLevelBtn.addEventListener('click', () => {
+  selectedSector = 'SECTOR 02 — TURBINE CORE';
+  background.baseWindSpeed = 620;
+  selectedSectorLabel.textContent = selectedSector;
+  startGame();
 });
 
 replayBtn.addEventListener('click', startGame);
