@@ -39,6 +39,7 @@ const soundBtn = document.getElementById('soundBtn');
 const soundState = document.getElementById('soundState');
 const menuBtn = document.getElementById('menuBtn');
 const pauseBtn = document.getElementById('pauseBtn');
+const autoplayBtn = document.getElementById('autoplayBtn');
 const hudRestartBtn = document.getElementById('hudRestartBtn');
 const skipTutorialBtn = document.getElementById('skipTutorialBtn');
 const tutorialBanner = document.getElementById('tutorialBanner');
@@ -84,6 +85,7 @@ let lastTimestamp = 0;
 let selectedSector = 'SECTOR 01 — INTAKE';
 let isPlaying = false;
 let isPaused = false;
+let isAutoplay = false;
 let levelCompleted = false;
 let levelFailed = false;
 let level2TimeRemaining = LEVEL2_TIME_LIMIT;
@@ -231,6 +233,39 @@ document.querySelectorAll('.btn, .level-card, .hud-btn').forEach((el) => {
   el.addEventListener('mouseenter', () => sound.playHover());
 });
 
+function runAutoplay(dt) {
+  if (!isAutoplay || fans.fans.length === 0 || physics.balls.length === 0) return;
+
+  const topWall = Math.max(36, viewportHeight * 0.12);
+  const playableH = viewportHeight - topWall * 2;
+  const targetX = (activeLevel.targetArea.x + activeLevel.targetArea.w / 2) * viewportWidth;
+  const targetY = topWall + (activeLevel.targetArea.y + activeLevel.targetArea.h / 2) * playableH;
+
+  // Pick the ball closest to the target
+  let leadBall = physics.balls[0];
+  let bestDist = Infinity;
+  for (const b of physics.balls) {
+    const d = Math.hypot(targetX - b.x, targetY - b.y);
+    if (d < bestDist) {
+      bestDist = d;
+      leadBall = b;
+    }
+  }
+
+  // Aim each fan toward guiding the lead ball toward the target
+  fans.fans.forEach((fan, idx) => {
+    const fx = fan.nx * viewportWidth;
+    const fy = topWall + fan.ny * playableH;
+    const desiredAngle = Math.atan2(targetY - fy, targetX - fx);
+    fan.angle += (desiredAngle - fan.angle) * Math.min(1, dt * 4);
+    fan.strength = 1.5;
+
+    if (Math.hypot(leadBall.x - fx, leadBall.y - fy) < fan.range) {
+      fans.selectedIndex = idx;
+    }
+  });
+}
+
 // Main 60fps Game Loop
 function update(dt) {
   background.update(dt, viewportWidth, viewportHeight);
@@ -238,6 +273,7 @@ function update(dt) {
     activeLevel.update(dt);
     tutorial.update(dt);
     scoreManager.update(dt);
+    runAutoplay(dt);
     fans.update(dt, viewportWidth, viewportHeight, physics.balls);
     updateHudStatus();
 
@@ -322,6 +358,12 @@ function togglePause() {
   updateHudStatus();
 }
 
+autoplayBtn.addEventListener('click', () => {
+  sound.playClick();
+  isAutoplay = !isAutoplay;
+  autoplayBtn.textContent = isAutoplay ? 'AUTOPLAY: ON' : 'AUTOPLAY: OFF';
+});
+
 pauseBtn.addEventListener('click', togglePause);
 resumeBtn.addEventListener('click', togglePause);
 pauseRestartBtn.addEventListener('click', startGame);
@@ -393,7 +435,7 @@ failMenuBtn.addEventListener('click', returnToMenu);
 
 // Fan Controls: Click/Tap to select, Drag to position in bay, Wheel or +/- for power, Q/E to rotate
 canvas.addEventListener('pointerdown', (e) => {
-  if (!isPlaying) return;
+  if (!isPlaying || isPaused || levelCompleted || levelFailed) return;
   if (fans.handlePointerDown(e.clientX, e.clientY, viewportWidth, viewportHeight)) {
     tutorial.onFanSelected();
     tutorialBanner.textContent = tutorial.getInstruction();
@@ -401,7 +443,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 window.addEventListener('pointermove', (e) => {
-  if (!isPlaying) return;
+  if (!isPlaying || isPaused || levelCompleted || levelFailed) return;
   if (fans.isDragging) {
     fans.handlePointerMove(e.clientX, e.clientY, viewportWidth, viewportHeight);
     tutorial.onFanDragged();
@@ -431,6 +473,11 @@ canvas.addEventListener(
 
 window.addEventListener('keydown', (e) => {
   if (!isPlaying) return;
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+    togglePause();
+    return;
+  }
+  if (isPaused || levelCompleted || levelFailed) return;
   if (e.key === 'q' || e.key === 'Q' || e.key === 'ArrowLeft') {
     fans.rotateSelected(-0.12);
     tutorial.onFanRotated();
