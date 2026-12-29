@@ -252,15 +252,28 @@ function runAutoplay(dt) {
     }
   }
 
-  // Aim each fan toward guiding the lead ball toward the target
+  // Actively position fans within their bays and aim to push the lead ball into TARGET
   fans.fans.forEach((fan, idx) => {
+    const padX = Math.min(0.02, fan.bay.w * 0.2);
+    const desiredNx = Math.max(
+      fan.bay.x + padX,
+      Math.min(fan.bay.x + fan.bay.w - padX, leadBall.x / viewportWidth)
+    );
+    fan.nx += (desiredNx - fan.nx) * Math.min(1, dt * 5);
+
     const fx = fan.nx * viewportWidth;
     const fy = topWall + fan.ny * playableH;
-    const desiredAngle = Math.atan2(targetY - fy, targetX - fx);
-    fan.angle += (desiredAngle - fan.angle) * Math.min(1, dt * 4);
-    fan.strength = 1.5;
 
-    if (Math.hypot(leadBall.x - fx, leadBall.y - fy) < fan.range) {
+    // Aim toward the lead ball if it's nearby, otherwise toward the target
+    const distToBall = Math.hypot(leadBall.x - fx, leadBall.y - fy);
+    const aimX = distToBall < fan.range ? (leadBall.x * 0.4 + targetX * 0.6) : targetX;
+    const aimY = distToBall < fan.range ? (leadBall.y * 0.3 + targetY * 0.7) - 30 : targetY - 30;
+
+    const desiredAngle = Math.atan2(aimY - fy, aimX - fx);
+    fan.angle += (desiredAngle - fan.angle) * Math.min(1, dt * 6);
+    fan.strength = 1.85;
+
+    if (distToBall < fan.range) {
       fans.selectedIndex = idx;
     }
   });

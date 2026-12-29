@@ -7,13 +7,14 @@
 }
 
 :root {
-  --bg-dark: #090c10;
-  --panel-bg: rgba(13, 18, 26, 0.86);
-  --border-subtle: rgba(148, 163, 184, 0.22);
-  --accent-cyan: #38bdf8;
-  --accent-cyan-glow: rgba(56, 189, 248, 0.45);
+  --bg-dark: #070a10;
+  --panel-bg: rgba(13, 18, 30, 0.88);
+  --border-subtle: rgba(56, 189, 248, 0.28);
+  --accent-cyan: #22d3ee;
+  --accent-cyan-glow: rgba(34, 211, 238, 0.55);
   --accent-amber: #f59e0b;
-  --text-primary: #e2e8f0;
+  --accent-violet: #a855f7;
+  --text-primary: #f1f5f9;
   --text-muted: #94a3b8;
 }
 

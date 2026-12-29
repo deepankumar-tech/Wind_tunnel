@@ -207,9 +207,7 @@ export class LightweightBall {
 export class PhysicsWorld {
   constructor() {
     this.balls = [
-      new LightweightBall({ radius: 13, mass: 0.9, color: '#38bdf8', offsetX: 0, offsetY: 0 }),
-      new LightweightBall({ radius: 11, mass: 0.75, color: '#a78bfa', offsetX: 0.025, offsetY: -0.05 }),
-      new LightweightBall({ radius: 15, mass: 1.15, color: '#fb923c', offsetX: -0.02, offsetY: -0.04 }),
+      new LightweightBall({ radius: 14, mass: 0.9, color: '#22d3ee', offsetX: 0, offsetY: 0 }),
     ];
   }
 
