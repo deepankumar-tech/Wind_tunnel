@@ -155,6 +155,7 @@ function startGame() {
 
   fans.initFromBays(activeLevel.fanBays);
   physics.spawnAll(viewportWidth, viewportHeight);
+  sound.startWind();
   mainMenu.classList.add('hidden');
   levelSelectModal.classList.add('hidden');
   levelCompleteModal.classList.add('hidden');
@@ -169,6 +170,7 @@ function startGame() {
 
 function returnToMenu() {
   sound.playClick();
+  sound.stopWind();
   isPlaying = false;
   levelCompleted = false;
   levelFailed = false;
@@ -288,6 +290,10 @@ function update(dt) {
     scoreManager.update(dt);
     runAutoplay(dt);
     fans.update(dt, viewportWidth, viewportHeight, physics.balls);
+    const activeFan = fans.getSelectedFan();
+    if (activeFan) {
+      sound.setWindIntensity(activeFan.strength);
+    }
     updateHudStatus();
 
     if (activeLevel === level2) {
@@ -366,6 +372,11 @@ function togglePause() {
   if (!isPlaying || levelCompleted || levelFailed) return;
   sound.playClick();
   isPaused = !isPaused;
+  if (isPaused) {
+    sound.stopWind();
+  } else {
+    sound.startWind();
+  }
   pauseBtn.textContent = isPaused ? 'RESUME' : 'PAUSE';
   pauseModal.classList.toggle('hidden', !isPaused);
   updateHudStatus();

@@ -5,6 +5,9 @@ export class SoundManager {
   constructor() {
     this.ctx = null;
     this.enabled = true;
+    this.windGain = null;
+    this.windFilter = null;
+    this.windPlaying = false;
   }
 
   #ensureContext() {
@@ -19,10 +22,63 @@ export class SoundManager {
 
   toggle() {
     this.enabled = !this.enabled;
+    if (this.windGain && this.ctx) {
+      this.windGain.gain.setTargetAtTime(this.enabled && this.windPlaying ? 0.045 : 0, this.ctx.currentTime, 0.08);
+    }
     if (this.enabled) {
       this.playClick();
     }
     return this.enabled;
+  }
+
+  startWind() {
+    this.windPlaying = true;
+    if (!this.enabled) return;
+    this.#ensureContext();
+    if (!this.ctx) return;
+
+    if (!this.windGain) {
+      const bufferSize = this.ctx.sampleRate * 2;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      this.windFilter = this.ctx.createBiquadFilter();
+      this.windFilter.type = 'bandpass';
+      this.windFilter.frequency.value = 380;
+      this.windFilter.Q.value = 1.2;
+
+      this.windGain = this.ctx.createGain();
+      this.windGain.gain.value = 0;
+
+      noise.connect(this.windFilter);
+      this.windFilter.connect(this.windGain);
+      this.windGain.connect(this.ctx.destination);
+      noise.start();
+    }
+
+    this.windGain.gain.setTargetAtTime(0.045, this.ctx.currentTime, 0.15);
+  }
+
+  stopWind() {
+    this.windPlaying = false;
+    if (this.windGain && this.ctx) {
+      this.windGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+    }
+  }
+
+  setWindIntensity(strength) {
+    if (!this.enabled || !this.windPlaying || !this.windGain || !this.ctx) return;
+    const vol = Math.min(0.09, 0.02 + strength * 0.035);
+    const freq = 280 + strength * 220;
+    this.windGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.1);
+    this.windFilter.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.1);
   }
 
   playHover() {
