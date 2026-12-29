@@ -23,8 +23,8 @@ export class FanManager {
       angle: idx === 0 ? -Math.PI * 0.35 : -Math.PI * 0.28, // angled up-right
       strength: 1.0, // 0.3 .. 2.0
       bladePhase: Math.random() * Math.PI * 2,
-      range: 260,
-      coneHalfAngle: 0.42,
+      range: 320,
+      coneHalfAngle: 0.50,
       particles: Array.from({ length: 22 }, () => ({
         t: Math.random(),
         offset: (Math.random() - 0.5) * 2,
@@ -133,7 +133,7 @@ export class FanManager {
 
     const radialFalloff = 1 - dist / fan.range;
     const angularFalloff = 1 - Math.abs(angleDiff) / fan.coneHalfAngle;
-    const forceMag = (1750 * fan.strength * radialFalloff * (0.4 + 0.6 * angularFalloff)) / (ball.mass || 1);
+    const forceMag = (2600 * fan.strength * radialFalloff * (0.45 + 0.55 * angularFalloff)) / (ball.mass || 1);
 
     ball.vx += Math.cos(fan.angle) * forceMag * dt;
     ball.vy += Math.sin(fan.angle) * forceMag * dt;
