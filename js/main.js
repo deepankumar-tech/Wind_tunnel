@@ -1,7 +1,7 @@
 import { WindTunnelBackground } from './background.js';
 import { SoundManager } from './audio.js';
 import { Level1Environment } from './level1.js';
-import { LightweightBall } from './physics.js';
+import { PhysicsWorld } from './physics.js';
 import { FanManager } from './fans.js';
 
 const canvas = document.getElementById('gameCanvas');
@@ -10,7 +10,7 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const background = new WindTunnelBackground();
 const sound = new SoundManager();
 const level1 = new Level1Environment();
-const ball = new LightweightBall();
+const physics = new PhysicsWorld();
 const fans = new FanManager();
 
 // UI Elements
@@ -72,7 +72,7 @@ function startGame() {
   isPlaying = true;
   levelCompleted = false;
   fans.initFromBays(level1.fanBays);
-  ball.spawn(viewportWidth, viewportHeight);
+  physics.spawnAll(viewportWidth, viewportHeight);
   mainMenu.classList.add('hidden');
   levelSelectModal.classList.add('hidden');
   levelCompleteModal.classList.add('hidden');
@@ -149,13 +149,13 @@ function update(dt) {
   background.update(dt, viewportWidth, viewportHeight);
   if (isPlaying && !levelCompleted) {
     level1.update(dt);
-    fans.update(dt, viewportWidth, viewportHeight, ball);
-    ball.update(dt, viewportWidth, viewportHeight, [
+    fans.update(dt, viewportWidth, viewportHeight, physics.balls);
+    physics.update(dt, viewportWidth, viewportHeight, [
       ...level1.platforms,
       ...level1.obstacles,
     ]);
 
-    if (level1.isBallInTarget(ball, viewportWidth, viewportHeight)) {
+    if (physics.balls.some((b) => level1.isBallInTarget(b, viewportWidth, viewportHeight))) {
       levelCompleted = true;
       sound.playClick();
       levelCompleteModal.classList.remove('hidden');
@@ -168,7 +168,7 @@ function render() {
   if (isPlaying) {
     level1.render(ctx, viewportWidth, viewportHeight);
     fans.render(ctx, viewportWidth, viewportHeight);
-    ball.render(ctx);
+    physics.render(ctx);
   }
 }
 
@@ -215,7 +215,7 @@ resetBallBtn.addEventListener('click', () => {
   sound.playClick();
   levelCompleted = false;
   levelCompleteModal.classList.add('hidden');
-  ball.spawn(viewportWidth, viewportHeight);
+  physics.spawnAll(viewportWidth, viewportHeight);
 });
 
 replayBtn.addEventListener('click', startGame);
@@ -261,6 +261,8 @@ window.addEventListener('keydown', (e) => {
   } else if (e.key === '-' || e.key === '_' || e.key === 'ArrowDown') {
     fans.adjustStrength(-0.1);
   } else if (e.key === 'r' || e.key === 'R') {
-    ball.spawn(viewportWidth, viewportHeight);
+    levelCompleted = false;
+    levelCompleteModal.classList.add('hidden');
+    physics.spawnAll(viewportWidth, viewportHeight);
   }
 });

@@ -92,9 +92,9 @@ export class FanManager {
   }
 
   /**
-   * Update fan blades, airflow particles, and apply wind force to the ball.
+   * Update fan blades, airflow particles, and apply wind force to all lightweight objects.
    */
-  update(dt, width, height, ball) {
+  update(dt, width, height, balls = []) {
     const topWall = Math.max(36, height * 0.12);
     const playableH = height - topWall * 2;
 
@@ -109,9 +109,9 @@ export class FanManager {
         }
       }
 
-      if (ball) {
-        const fx = fan.nx * width;
-        const fy = topWall + fan.ny * playableH;
+      const fx = fan.nx * width;
+      const fy = topWall + fan.ny * playableH;
+      for (const ball of balls) {
         this.#applyWindForce(fan, fx, fy, ball, dt);
       }
     }
@@ -131,11 +131,13 @@ export class FanManager {
 
     if (Math.abs(angleDiff) > fan.coneHalfAngle) return;
 
-    const falloff = 1 - dist / fan.range;
-    const forceMag = 1650 * fan.strength * falloff;
+    const radialFalloff = 1 - dist / fan.range;
+    const angularFalloff = 1 - Math.abs(angleDiff) / fan.coneHalfAngle;
+    const forceMag = (1750 * fan.strength * radialFalloff * (0.4 + 0.6 * angularFalloff)) / (ball.mass || 1);
 
     ball.vx += Math.cos(fan.angle) * forceMag * dt;
     ball.vy += Math.sin(fan.angle) * forceMag * dt;
+    ball.omega += (angleDiff * 0.8) * dt;
   }
 
   render(ctx, width, height) {
