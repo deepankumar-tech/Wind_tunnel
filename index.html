@@ -16,8 +16,27 @@
         <span class="hud-title">WIND TUNNEL</span>
         <span id="sectorBadge" class="status-badge">SECTOR 01 // 60 FPS</span>
       </div>
+      <div class="tutorial-banner" id="tutorialBanner">
+        TRAINING: Aim &amp; move the 2 fans to guide the ball into the green TARGET zone. No time limit!
+      </div>
       <button id="menuBtn" class="hud-btn" type="button">MENU</button>
     </header>
+
+    <!-- Level Complete Overlay -->
+    <section id="levelCompleteModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="completeTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="completeTitle">TRAINING COMPLETE</h2>
+        </div>
+        <p class="complete-text">
+          Target reached! You successfully redirected the lightweight object using the wind fans.
+        </p>
+        <div class="modal-actions">
+          <button id="replayBtn" class="btn btn-primary" type="button">PLAY AGAIN</button>
+          <button id="completeMenuBtn" class="btn" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
 
     <!-- In-Game Controls & Instructions Bar -->
     <footer id="controlsHud" class="controls-hud hidden" aria-label="Fan Controls">

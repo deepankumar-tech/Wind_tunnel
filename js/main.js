@@ -42,11 +42,16 @@ const howToPlayModal = document.getElementById('howToPlayModal');
 const closeHowToModal = document.getElementById('closeHowToModal');
 const closeHowToConfirm = document.getElementById('closeHowToConfirm');
 
+const levelCompleteModal = document.getElementById('levelCompleteModal');
+const replayBtn = document.getElementById('replayBtn');
+const completeMenuBtn = document.getElementById('completeMenuBtn');
+
 let viewportWidth = 0;
 let viewportHeight = 0;
 let lastTimestamp = 0;
 let selectedSector = 'SECTOR 01 — INTAKE';
 let isPlaying = false;
+let levelCompleted = false;
 
 function handleResize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -65,10 +70,12 @@ function handleResize() {
 function startGame() {
   sound.playClick();
   isPlaying = true;
+  levelCompleted = false;
   fans.initFromBays(level1.fanBays);
   ball.spawn(viewportWidth, viewportHeight);
   mainMenu.classList.add('hidden');
   levelSelectModal.classList.add('hidden');
+  levelCompleteModal.classList.add('hidden');
   hudOverlay.classList.remove('hidden');
   controlsHud.classList.remove('hidden');
   sectorBadge.textContent = `${selectedSector.split(' — ')[0]} // 60 FPS`;
@@ -77,8 +84,10 @@ function startGame() {
 function returnToMenu() {
   sound.playClick();
   isPlaying = false;
+  levelCompleted = false;
   hudOverlay.classList.add('hidden');
   controlsHud.classList.add('hidden');
+  levelCompleteModal.classList.add('hidden');
   mainMenu.classList.remove('hidden');
 }
 
@@ -138,13 +147,19 @@ document.querySelectorAll('.btn, .level-card, .hud-btn').forEach((el) => {
 // Main 60fps Game Loop
 function update(dt) {
   background.update(dt, viewportWidth, viewportHeight);
-  if (isPlaying) {
+  if (isPlaying && !levelCompleted) {
     level1.update(dt);
     fans.update(dt, viewportWidth, viewportHeight, ball);
     ball.update(dt, viewportWidth, viewportHeight, [
       ...level1.platforms,
       ...level1.obstacles,
     ]);
+
+    if (level1.isBallInTarget(ball, viewportWidth, viewportHeight)) {
+      levelCompleted = true;
+      sound.playClick();
+      levelCompleteModal.classList.remove('hidden');
+    }
   }
 }
 
@@ -198,8 +213,13 @@ powerUpBtn.addEventListener('click', () => {
 
 resetBallBtn.addEventListener('click', () => {
   sound.playClick();
+  levelCompleted = false;
+  levelCompleteModal.classList.add('hidden');
   ball.spawn(viewportWidth, viewportHeight);
 });
+
+replayBtn.addEventListener('click', startGame);
+completeMenuBtn.addEventListener('click', returnToMenu);
 
 // Fan Controls: Click/Tap to select, Drag to position in bay, Wheel or +/- for power, Q/E to rotate
 canvas.addEventListener('pointerdown', (e) => {

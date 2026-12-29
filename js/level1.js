@@ -43,6 +43,25 @@ export class Level1Environment {
     }
   }
 
+  /**
+   * Check if the lightweight ball has reached the TARGET zone.
+   */
+  isBallInTarget(ball, width, height) {
+    const topWall = Math.max(36, height * 0.12);
+    const playableH = height - topWall * 2;
+    const tx = this.targetArea.x * width;
+    const ty = topWall + this.targetArea.y * playableH;
+    const tw = this.targetArea.w * width;
+    const th = this.targetArea.h * playableH;
+
+    return (
+      ball.x >= tx &&
+      ball.x <= tx + tw &&
+      ball.y >= ty &&
+      ball.y <= ty + th
+    );
+  }
+
   render(ctx, width, height) {
     const topWall = Math.max(36, height * 0.12);
     const playableH = height - topWall * 2;
