@@ -194,6 +194,14 @@ export class PhysicsWorld {
     this.balls.forEach((b, i) => b.spawn(width, height, i));
   }
 
+  setDifficulty(mode) {
+    const isBeginner = mode === 'beginner';
+    for (const ball of this.balls) {
+      ball.gravity = isBeginner ? 820 : 960;
+      ball.restitution = isBeginner ? 0.78 : 0.74;
+    }
+  }
+
   update(dt, width, height, colliders = []) {
     const subSteps = 2;
     const subDt = dt / subSteps;

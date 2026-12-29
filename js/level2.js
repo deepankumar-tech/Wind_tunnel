@@ -11,9 +11,9 @@ export class Level2Environment {
     this.targetArea = { x: 0.86, y: 0.12, w: 0.10, h: 0.16 };
 
     this.fanBays = [
-      { id: 'FAN BAY 01', x: 0.18, y: 0.74, w: 0.11, h: 0.12 },
-      { id: 'FAN BAY 02', x: 0.45, y: 0.74, w: 0.11, h: 0.12 },
-      { id: 'FAN BAY 03', x: 0.70, y: 0.74, w: 0.11, h: 0.12 },
+      { id: 'FAN BAY 01', x: 0.17, y: 0.76, w: 0.10, h: 0.11 },
+      { id: 'FAN BAY 02', x: 0.44, y: 0.68, w: 0.10, h: 0.11 },
+      { id: 'FAN BAY 03', x: 0.71, y: 0.76, w: 0.10, h: 0.11 },
     ];
 
     this.platforms = [
@@ -23,20 +23,20 @@ export class Level2Environment {
       { x: 0.84, y: 0.28, w: 0.13, h: 0.03 }, // Target ledge
     ];
 
-    // Static obstacles creating narrow passages
+    // Static obstacles creating tighter passages
     this.obstacles = [
-      { x: 0.34, y: 0.08, w: 0.035, h: 0.32 }, // Upper-left baffle
-      { x: 0.34, y: 0.56, w: 0.035, h: 0.16 }, // Lower-left narrow gate
-      { x: 0.62, y: 0.08, w: 0.035, h: 0.22 }, // Upper-mid baffle
-      { x: 0.76, y: 0.34, w: 0.035, h: 0.34 }, // Right-side divider
+      { x: 0.34, y: 0.08, w: 0.035, h: 0.35 }, // Upper-left baffle (tighter)
+      { x: 0.34, y: 0.54, w: 0.035, h: 0.18 }, // Lower-left narrow gate
+      { x: 0.62, y: 0.08, w: 0.035, h: 0.25 }, // Upper-mid baffle (tighter)
+      { x: 0.76, y: 0.32, w: 0.035, h: 0.36 }, // Right-side divider
     ];
 
-    // Moving blockers (both horizontal and vertical, smooth & predictable)
+    // Faster moving blockers (both horizontal and vertical, smooth & predictable)
     this.movingBlockers = [
-      { axis: 'y', baseX: 0.46, baseY: 0.20, w: 0.035, h: 0.16, x: 0.46, y: 0.20, amp: 0.12, speed: 1.8, phase: 0 },
-      { axis: 'y', baseX: 0.70, baseY: 0.36, w: 0.035, h: 0.15, x: 0.70, y: 0.36, amp: 0.14, speed: 2.2, phase: Math.PI },
-      { axis: 'x', baseX: 0.44, baseY: 0.50, w: 0.10, h: 0.035, x: 0.44, y: 0.50, amp: 0.10, speed: 1.6, phase: Math.PI * 0.5 },
-      { axis: 'x', baseX: 0.78, baseY: 0.22, w: 0.08, h: 0.03, x: 0.78, y: 0.22, amp: 0.06, speed: 2.0, phase: 0 },
+      { axis: 'y', baseX: 0.46, baseY: 0.20, w: 0.035, h: 0.16, x: 0.46, y: 0.20, amp: 0.12, speed: 2.3, phase: 0 },
+      { axis: 'y', baseX: 0.70, baseY: 0.36, w: 0.035, h: 0.15, x: 0.70, y: 0.36, amp: 0.14, speed: 2.8, phase: Math.PI },
+      { axis: 'x', baseX: 0.44, baseY: 0.50, w: 0.10, h: 0.035, x: 0.44, y: 0.50, amp: 0.10, speed: 2.1, phase: Math.PI * 0.5 },
+      { axis: 'x', baseX: 0.78, baseY: 0.22, w: 0.08, h: 0.03, x: 0.78, y: 0.22, amp: 0.06, speed: 2.5, phase: 0 },
     ];
 
     this.flowParticles = Array.from({ length: 42 }, (_, i) => ({

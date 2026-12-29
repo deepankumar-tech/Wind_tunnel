@@ -98,10 +98,12 @@ function startGame() {
   activeLevel.resetSuccess();
 
   if (activeLevel === level1) {
+    physics.setDifficulty('beginner');
     tutorial.reset();
     skipTutorialBtn.classList.remove('hidden');
     timerBadge.classList.add('hidden');
   } else {
+    physics.setDifficulty('standard');
     tutorial.skip();
     skipTutorialBtn.classList.add('hidden');
     level2TimeRemaining = LEVEL2_TIME_LIMIT;
