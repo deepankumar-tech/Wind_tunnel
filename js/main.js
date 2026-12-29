@@ -26,7 +26,10 @@ const mainMenu = document.getElementById('mainMenu');
 const hudOverlay = document.getElementById('hudOverlay');
 const controlsHud = document.getElementById('controlsHud');
 const sectorBadge = document.getElementById('sectorBadge');
+const hudScoreBadge = document.getElementById('hudScoreBadge');
 const timerBadge = document.getElementById('timerBadge');
+const objectStatusBadge = document.getElementById('objectStatusBadge');
+const fanStatusBadge = document.getElementById('fanStatusBadge');
 const selectedSectorLabel = document.getElementById('selectedSectorLabel');
 
 const playBtn = document.getElementById('playBtn');
@@ -35,6 +38,8 @@ const howToPlayBtn = document.getElementById('howToPlayBtn');
 const soundBtn = document.getElementById('soundBtn');
 const soundState = document.getElementById('soundState');
 const menuBtn = document.getElementById('menuBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const hudRestartBtn = document.getElementById('hudRestartBtn');
 const skipTutorialBtn = document.getElementById('skipTutorialBtn');
 const tutorialBanner = document.getElementById('tutorialBanner');
 
@@ -72,6 +77,7 @@ let viewportHeight = 0;
 let lastTimestamp = 0;
 let selectedSector = 'SECTOR 01 — INTAKE';
 let isPlaying = false;
+let isPaused = false;
 let levelCompleted = false;
 let levelFailed = false;
 let level2TimeRemaining = LEVEL2_TIME_LIMIT;
@@ -91,9 +97,27 @@ function handleResize() {
   background.resize(viewportWidth, viewportHeight);
 }
 
+function updateHudStatus() {
+  const fan = fans.getSelectedFan();
+  if (fan) {
+    fanStatusBadge.textContent = `FAN ${fans.selectedIndex + 1}: ${Math.round(fan.strength * 100)}%`;
+  }
+  if (levelCompleted) {
+    objectStatusBadge.textContent = 'OBJ: TARGET REACHED';
+  } else if (levelFailed) {
+    objectStatusBadge.textContent = 'OBJ: TIME EXPIRED';
+  } else if (isPaused) {
+    objectStatusBadge.textContent = 'OBJ: PAUSED';
+  } else {
+    objectStatusBadge.textContent = `OBJ: ${physics.balls.length} ACTIVE`;
+  }
+}
+
 function startGame() {
   sound.playClick();
   isPlaying = true;
+  isPaused = false;
+  pauseBtn.textContent = 'PAUSE';
   levelCompleted = false;
   levelFailed = false;
   resetsUsed = 0;
@@ -129,7 +153,9 @@ function startGame() {
   levelFailedModal.classList.add('hidden');
   hudOverlay.classList.remove('hidden');
   controlsHud.classList.remove('hidden');
-  sectorBadge.textContent = `${selectedSector.split(' — ')[0]} // 60 FPS`;
+  sectorBadge.textContent = selectedSector.split(' — ')[0];
+  hudScoreBadge.textContent = `BEST: ${scoreManager.getBestScore(selectedSector.split(' — ')[0])}`;
+  updateHudStatus();
 }
 
 function returnToMenu() {
@@ -200,11 +226,12 @@ document.querySelectorAll('.btn, .level-card, .hud-btn').forEach((el) => {
 // Main 60fps Game Loop
 function update(dt) {
   background.update(dt, viewportWidth, viewportHeight);
-  if (isPlaying && !levelCompleted && !levelFailed) {
+  if (isPlaying && !isPaused && !levelCompleted && !levelFailed) {
     activeLevel.update(dt);
     tutorial.update(dt);
     scoreManager.update(dt);
     fans.update(dt, viewportWidth, viewportHeight, physics.balls);
+    updateHudStatus();
 
     if (activeLevel === level2) {
       level2TimeRemaining = Math.max(0, level2TimeRemaining - dt);
@@ -276,6 +303,15 @@ function gameLoop(timestamp) {
 window.addEventListener('resize', handleResize);
 handleResize();
 requestAnimationFrame(gameLoop);
+
+pauseBtn.addEventListener('click', () => {
+  sound.playClick();
+  isPaused = !isPaused;
+  pauseBtn.textContent = isPaused ? 'RESUME' : 'PAUSE';
+  updateHudStatus();
+});
+
+hudRestartBtn.addEventListener('click', startGame);
 
 skipTutorialBtn.addEventListener('click', () => {
   sound.playClick();
