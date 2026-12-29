@@ -19,6 +19,7 @@ export class LightweightBall {
 
     this.angle = 0;
     this.omega = 0; // angular velocity (rad/s)
+    this.trail = [];
 
     this.gravity = 960;
     this.restitution = 0.74;
@@ -36,6 +37,7 @@ export class LightweightBall {
     this.vy = -220 - index * 30;
     this.angle = 0;
     this.omega = 2.5;
+    this.trail = [];
   }
 
   step(dt, width, height, colliders) {
@@ -56,6 +58,12 @@ export class LightweightBall {
 
     this.x += this.vx * dt;
     this.y += this.vy * dt;
+
+    // Record lightweight movement trail
+    this.trail.push({ x: this.x, y: this.y });
+    if (this.trail.length > 10) {
+      this.trail.shift();
+    }
 
     // Update rotation
     this.angle += this.omega * dt;
@@ -142,6 +150,21 @@ export class LightweightBall {
   }
 
   render(ctx) {
+    // Fading movement trail
+    if (this.trail.length > 1) {
+      ctx.save();
+      for (let i = 0; i < this.trail.length; i++) {
+        const pt = this.trail[i];
+        const ratio = (i + 1) / this.trail.length;
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = ratio * 0.22;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, this.radius * ratio * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     ctx.save();
     ctx.translate(this.x, this.y);
 

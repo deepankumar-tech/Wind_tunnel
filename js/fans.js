@@ -193,6 +193,15 @@ export class FanManager {
     ctx.save();
     ctx.translate(fx, fy);
 
+    // Glowing fan aura
+    const aura = ctx.createRadialGradient(0, 0, fan.radius * 0.4, 0, 0, fan.radius * 1.9);
+    aura.addColorStop(0, isSelected ? 'rgba(251, 191, 36, 0.28)' : 'rgba(56, 189, 248, 0.2)');
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, fan.radius * 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
     // Selection ring
     if (isSelected) {
       ctx.beginPath();
