@@ -9,10 +9,106 @@
 <body>
   <main class="game-container">
     <canvas id="gameCanvas" aria-label="WIND TUNNEL game canvas"></canvas>
-    <div class="hud-overlay" aria-hidden="true">
-      <h1 class="game-title">WIND TUNNEL</h1>
-      <span class="status-badge">60 FPS // STANDBY</span>
-    </div>
+
+    <!-- In-Game HUD -->
+    <header id="hudOverlay" class="hud-overlay hidden" aria-hidden="true">
+      <div class="hud-left">
+        <span class="hud-title">WIND TUNNEL</span>
+        <span id="sectorBadge" class="status-badge">SECTOR 01 // 60 FPS</span>
+      </div>
+      <button id="menuBtn" class="hud-btn" type="button">MENU</button>
+    </header>
+
+    <!-- Main Menu Overlay -->
+    <section id="mainMenu" class="menu-overlay" aria-label="Main Menu">
+      <div class="menu-panel">
+        <div class="title-block">
+          <p class="subtitle">AERODYNAMIC TEST FACILITY // MK-IV</p>
+          <h1 class="animated-title" data-text="WIND TUNNEL">WIND TUNNEL</h1>
+          <div class="title-scanline" aria-hidden="true"></div>
+        </div>
+
+        <nav class="menu-buttons" aria-label="Primary Navigation">
+          <button id="playBtn" class="btn btn-primary" type="button">
+            <span class="btn-accent"></span>
+            PLAY
+          </button>
+          <button id="levelSelectBtn" class="btn" type="button">
+            <span class="btn-accent"></span>
+            LEVEL SELECTION
+          </button>
+          <button id="howToPlayBtn" class="btn" type="button">
+            <span class="btn-accent"></span>
+            HOW TO PLAY
+          </button>
+          <button id="soundBtn" class="btn btn-sound" type="button" aria-pressed="true">
+            <span class="btn-accent"></span>
+            SOUND: <span id="soundState">ON</span>
+          </button>
+        </nav>
+
+        <footer class="menu-footer">
+          <span>SELECTED: <strong id="selectedSectorLabel">SECTOR 01 — INTAKE</strong></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Level Selection Modal -->
+    <section id="levelSelectModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="levelModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="levelModalTitle">LEVEL SELECTION</h2>
+          <button id="closeLevelModal" class="close-btn" type="button" aria-label="Close Level Selection">&times;</button>
+        </div>
+        <div class="level-grid">
+          <button class="level-card active" data-sector="SECTOR 01 — INTAKE" data-speed="420" type="button">
+            <span class="level-tag">SECTOR 01</span>
+            <h3>INTAKE</h3>
+            <p>Low-velocity airflow. Ideal for calibration.</p>
+          </button>
+          <button class="level-card" data-sector="SECTOR 02 — TURBINE CORE" data-speed="620" type="button">
+            <span class="level-tag">SECTOR 02</span>
+            <h3>TURBINE CORE</h3>
+            <p>High-shear crosswinds and denser gusts.</p>
+          </button>
+          <button class="level-card" data-sector="SECTOR 03 — MACH CHAMBER" data-speed="860" type="button">
+            <span class="level-tag">SECTOR 03</span>
+            <h3>MACH CHAMBER</h3>
+            <p>Extreme supersonic tunnel conditions.</p>
+          </button>
+        </div>
+        <div class="modal-actions">
+          <button id="launchSelectedBtn" class="btn btn-primary" type="button">LAUNCH SECTOR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- How To Play Modal -->
+    <section id="howToPlayModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="howToModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="howToModalTitle">HOW TO PLAY</h2>
+          <button id="closeHowToModal" class="close-btn" type="button" aria-label="Close How To Play">&times;</button>
+        </div>
+        <div class="instructions-body">
+          <div class="instruction-item">
+            <span class="key-badge">CONTROLS</span>
+            <p>Use <strong>Arrow Keys</strong> or <strong>W / A / S / D</strong> (or touch/mouse) to stabilize and navigate through the wind tunnel.</p>
+          </div>
+          <div class="instruction-item">
+            <span class="key-badge">OBJECTIVE</span>
+            <p>Maintain aerodynamic stability against high-velocity airflow and avoid structural hazards.</p>
+          </div>
+          <div class="instruction-item">
+            <span class="key-badge">SECTORS</span>
+            <p>Choose higher sectors in <strong>Level Selection</strong> to test faster wind speeds.</p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="closeHowToConfirm" class="btn btn-primary" type="button">GOT IT</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script type="module" src="js/main.js"></script>
