@@ -1,11 +1,13 @@
 import { WindTunnelBackground } from './background.js';
 import { SoundManager } from './audio.js';
+import { Level1Environment } from './level1.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d', { alpha: false });
 
 const background = new WindTunnelBackground();
 const sound = new SoundManager();
+const level1 = new Level1Environment();
 
 // UI Elements
 const mainMenu = document.getElementById('mainMenu');
@@ -33,6 +35,7 @@ let viewportWidth = 0;
 let viewportHeight = 0;
 let lastTimestamp = 0;
 let selectedSector = 'SECTOR 01 — INTAKE';
+let isPlaying = false;
 
 function handleResize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -50,6 +53,7 @@ function handleResize() {
 
 function startGame() {
   sound.playClick();
+  isPlaying = true;
   mainMenu.classList.add('hidden');
   levelSelectModal.classList.add('hidden');
   hudOverlay.classList.remove('hidden');
@@ -58,6 +62,7 @@ function startGame() {
 
 function returnToMenu() {
   sound.playClick();
+  isPlaying = false;
   hudOverlay.classList.add('hidden');
   mainMenu.classList.remove('hidden');
 }
@@ -118,10 +123,16 @@ document.querySelectorAll('.btn, .level-card, .hud-btn').forEach((el) => {
 // Main 60fps Game Loop
 function update(dt) {
   background.update(dt, viewportWidth, viewportHeight);
+  if (isPlaying) {
+    level1.update(dt);
+  }
 }
 
 function render() {
   background.render(ctx, viewportWidth, viewportHeight);
+  if (isPlaying) {
+    level1.render(ctx, viewportWidth, viewportHeight);
+  }
 }
 
 function gameLoop(timestamp) {
