@@ -86,6 +86,12 @@ body {
   color: var(--accent-cyan);
 }
 
+.status-badge.warning {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.75);
+  background: rgba(127, 29, 29, 0.45);
+}
+
 .hud-btn {
   padding: 6px 14px;
   font-family: 'Consolas', 'Courier New', monospace;

@@ -15,6 +15,7 @@
       <div class="hud-left">
         <span class="hud-title">WIND TUNNEL</span>
         <span id="sectorBadge" class="status-badge">SECTOR 01 // 60 FPS</span>
+        <span id="timerBadge" class="status-badge hidden">TIME: 45s</span>
       </div>
       <div class="tutorial-banner" id="tutorialBanner">
         1/5: Click or tap a FAN to select it.
@@ -24,6 +25,22 @@
         <button id="menuBtn" class="hud-btn" type="button">MENU</button>
       </div>
     </header>
+
+    <!-- Level Failed Overlay -->
+    <section id="levelFailedModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="failedTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="failedTitle" style="color: #ef4444;">TIME EXPIRED</h2>
+        </div>
+        <p class="complete-text">
+          Time ran out before an object reached the TARGET zone. Adjust your fans and try again!
+        </p>
+        <div class="modal-actions">
+          <button id="retryBtn" class="btn btn-primary" type="button">RESTART</button>
+          <button id="failMenuBtn" class="btn" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
 
     <!-- Level Complete Overlay -->
     <section id="levelCompleteModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="completeTitle">

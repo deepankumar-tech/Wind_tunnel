@@ -24,6 +24,7 @@ const mainMenu = document.getElementById('mainMenu');
 const hudOverlay = document.getElementById('hudOverlay');
 const controlsHud = document.getElementById('controlsHud');
 const sectorBadge = document.getElementById('sectorBadge');
+const timerBadge = document.getElementById('timerBadge');
 const selectedSectorLabel = document.getElementById('selectedSectorLabel');
 
 const playBtn = document.getElementById('playBtn');
@@ -56,12 +57,20 @@ const nextLevelBtn = document.getElementById('nextLevelBtn');
 const replayBtn = document.getElementById('replayBtn');
 const completeMenuBtn = document.getElementById('completeMenuBtn');
 
+const levelFailedModal = document.getElementById('levelFailedModal');
+const retryBtn = document.getElementById('retryBtn');
+const failMenuBtn = document.getElementById('failMenuBtn');
+
+const LEVEL2_TIME_LIMIT = 45; // seconds (challenging but fair)
+
 let viewportWidth = 0;
 let viewportHeight = 0;
 let lastTimestamp = 0;
 let selectedSector = 'SECTOR 01 — INTAKE';
 let isPlaying = false;
 let levelCompleted = false;
+let levelFailed = false;
+let level2TimeRemaining = LEVEL2_TIME_LIMIT;
 let resetsUsed = 0;
 
 function handleResize() {
@@ -82,6 +91,7 @@ function startGame() {
   sound.playClick();
   isPlaying = true;
   levelCompleted = false;
+  levelFailed = false;
   resetsUsed = 0;
 
   activeLevel = selectedSector.startsWith('SECTOR 02') ? level2 : level1;
@@ -90,14 +100,18 @@ function startGame() {
   if (activeLevel === level1) {
     tutorial.reset();
     skipTutorialBtn.classList.remove('hidden');
+    timerBadge.classList.add('hidden');
   } else {
     tutorial.skip();
     skipTutorialBtn.classList.add('hidden');
+    level2TimeRemaining = LEVEL2_TIME_LIMIT;
+    timerBadge.textContent = `TIME: ${Math.ceil(level2TimeRemaining)}s`;
+    timerBadge.classList.remove('hidden', 'warning');
   }
 
   tutorialBanner.textContent =
     activeLevel === level2
-      ? 'SECTOR 02: Navigate narrow passages & moving blockers to reach TARGET!'
+      ? 'SECTOR 02: Navigate narrow passages & moving blockers before time runs out!'
       : tutorial.getInstruction();
 
   fans.initFromBays(activeLevel.fanBays);
@@ -105,6 +119,7 @@ function startGame() {
   mainMenu.classList.add('hidden');
   levelSelectModal.classList.add('hidden');
   levelCompleteModal.classList.add('hidden');
+  levelFailedModal.classList.add('hidden');
   hudOverlay.classList.remove('hidden');
   controlsHud.classList.remove('hidden');
   sectorBadge.textContent = `${selectedSector.split(' — ')[0]} // 60 FPS`;
@@ -114,9 +129,11 @@ function returnToMenu() {
   sound.playClick();
   isPlaying = false;
   levelCompleted = false;
+  levelFailed = false;
   hudOverlay.classList.add('hidden');
   controlsHud.classList.add('hidden');
   levelCompleteModal.classList.add('hidden');
+  levelFailedModal.classList.add('hidden');
   mainMenu.classList.remove('hidden');
 }
 
@@ -176,10 +193,24 @@ document.querySelectorAll('.btn, .level-card, .hud-btn').forEach((el) => {
 // Main 60fps Game Loop
 function update(dt) {
   background.update(dt, viewportWidth, viewportHeight);
-  if (isPlaying && !levelCompleted) {
+  if (isPlaying && !levelCompleted && !levelFailed) {
     activeLevel.update(dt);
     tutorial.update(dt);
     fans.update(dt, viewportWidth, viewportHeight, physics.balls);
+
+    if (activeLevel === level2) {
+      level2TimeRemaining = Math.max(0, level2TimeRemaining - dt);
+      const secs = Math.ceil(level2TimeRemaining);
+      timerBadge.textContent = `TIME: ${secs}s`;
+      timerBadge.classList.toggle('warning', secs <= 10);
+
+      if (level2TimeRemaining <= 0) {
+        levelFailed = true;
+        sound.playClick();
+        levelFailedModal.classList.remove('hidden');
+        return;
+      }
+    }
 
     const colliders = activeLevel.getColliders
       ? activeLevel.getColliders()
@@ -192,7 +223,8 @@ function update(dt) {
       levelCompleted = true;
       sound.playClick();
       activeLevel.triggerSuccess(hitBall.x, hitBall.y);
-      const score = Math.max(300, 1000 - resetsUsed * 100 + (tutorial.active ? 250 : 0));
+      const timeBonus = activeLevel === level2 ? Math.round(level2TimeRemaining * 15) : 0;
+      const score = Math.max(300, 1000 - resetsUsed * 100 + (tutorial.active ? 250 : 0) + timeBonus);
       completionScore.textContent = String(score);
       levelCompleteModal.classList.remove('hidden');
     }
@@ -283,6 +315,8 @@ nextLevelBtn.addEventListener('click', () => {
 
 replayBtn.addEventListener('click', startGame);
 completeMenuBtn.addEventListener('click', returnToMenu);
+retryBtn.addEventListener('click', startGame);
+failMenuBtn.addEventListener('click', returnToMenu);
 
 // Fan Controls: Click/Tap to select, Drag to position in bay, Wheel or +/- for power, Q/E to rotate
 canvas.addEventListener('pointerdown', (e) => {
