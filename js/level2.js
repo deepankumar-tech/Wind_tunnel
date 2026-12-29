@@ -31,10 +31,12 @@ export class Level2Environment {
       { x: 0.76, y: 0.34, w: 0.035, h: 0.34 }, // Right-side divider
     ];
 
-    // Moving blockers (updated each frame)
+    // Moving blockers (both horizontal and vertical, smooth & predictable)
     this.movingBlockers = [
-      { baseX: 0.46, baseY: 0.18, w: 0.035, h: 0.16, x: 0.46, y: 0.18, ampY: 0.12, speed: 1.8, phase: 0 },
-      { baseX: 0.70, baseY: 0.36, w: 0.035, h: 0.15, x: 0.70, y: 0.36, ampY: 0.14, speed: 2.3, phase: Math.PI },
+      { axis: 'y', baseX: 0.46, baseY: 0.20, w: 0.035, h: 0.16, x: 0.46, y: 0.20, amp: 0.12, speed: 1.8, phase: 0 },
+      { axis: 'y', baseX: 0.70, baseY: 0.36, w: 0.035, h: 0.15, x: 0.70, y: 0.36, amp: 0.14, speed: 2.2, phase: Math.PI },
+      { axis: 'x', baseX: 0.44, baseY: 0.50, w: 0.10, h: 0.035, x: 0.44, y: 0.50, amp: 0.10, speed: 1.6, phase: Math.PI * 0.5 },
+      { axis: 'x', baseX: 0.78, baseY: 0.22, w: 0.08, h: 0.03, x: 0.78, y: 0.22, amp: 0.06, speed: 2.0, phase: 0 },
     ];
 
     this.flowParticles = Array.from({ length: 42 }, (_, i) => ({
@@ -75,9 +77,14 @@ export class Level2Environment {
       p.progress = (p.progress + p.speed * dt) % 1;
     }
 
-    // Oscillate moving blockers
+    // Smooth, predictable sinusoidal oscillation along X or Y
     for (const mb of this.movingBlockers) {
-      mb.y = mb.baseY + Math.sin(this.time * mb.speed + mb.phase) * mb.ampY;
+      const offset = Math.sin(this.time * mb.speed + mb.phase) * mb.amp;
+      if (mb.axis === 'x') {
+        mb.x = mb.baseX + offset;
+      } else {
+        mb.y = mb.baseY + offset;
+      }
     }
 
     if (this.successActive) {
@@ -116,6 +123,7 @@ export class Level2Environment {
     this.#drawFanBays(ctx, toPx);
     this.#drawPlatforms(ctx, toPx);
     this.#drawObstacles(ctx, toPx, this.obstacles, '#f59e0b');
+    this.#drawBlockerTracks(ctx, toPx);
     this.#drawObstacles(ctx, toPx, this.movingBlockers, '#ef4444');
     this.#drawStartArea(ctx, toPx);
     this.#drawTargetArea(ctx, toPx);
@@ -188,6 +196,31 @@ export class Level2Environment {
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(r.x, r.y, r.w, r.h);
+    }
+    ctx.restore();
+  }
+
+  #drawBlockerTracks(ctx, toPx) {
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.3)';
+    ctx.lineWidth = 1.5;
+    for (const mb of this.movingBlockers) {
+      if (mb.axis === 'x') {
+        const start = toPx(mb.baseX - mb.amp + mb.w / 2, mb.baseY + mb.h / 2);
+        const end = toPx(mb.baseX + mb.amp + mb.w / 2, mb.baseY + mb.h / 2);
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(end.x, end.y);
+        ctx.stroke();
+      } else {
+        const start = toPx(mb.baseX + mb.w / 2, mb.baseY - mb.amp + mb.h / 2);
+        const end = toPx(mb.baseX + mb.w / 2, mb.baseY + mb.amp + mb.h / 2);
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(end.x, end.y);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
