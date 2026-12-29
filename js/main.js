@@ -1,6 +1,7 @@
 import { WindTunnelBackground } from './background.js';
 import { SoundManager } from './audio.js';
 import { Level1Environment } from './level1.js';
+import { LightweightBall } from './physics.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -8,6 +9,7 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const background = new WindTunnelBackground();
 const sound = new SoundManager();
 const level1 = new Level1Environment();
+const ball = new LightweightBall();
 
 // UI Elements
 const mainMenu = document.getElementById('mainMenu');
@@ -54,6 +56,7 @@ function handleResize() {
 function startGame() {
   sound.playClick();
   isPlaying = true;
+  ball.spawn(viewportWidth, viewportHeight);
   mainMenu.classList.add('hidden');
   levelSelectModal.classList.add('hidden');
   hudOverlay.classList.remove('hidden');
@@ -125,6 +128,10 @@ function update(dt) {
   background.update(dt, viewportWidth, viewportHeight);
   if (isPlaying) {
     level1.update(dt);
+    ball.update(dt, viewportWidth, viewportHeight, [
+      ...level1.platforms,
+      ...level1.obstacles,
+    ]);
   }
 }
 
@@ -132,6 +139,7 @@ function render() {
   background.render(ctx, viewportWidth, viewportHeight);
   if (isPlaying) {
     level1.render(ctx, viewportWidth, viewportHeight);
+    ball.render(ctx);
   }
 }
 
