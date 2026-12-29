@@ -16,6 +16,7 @@ const fans = new FanManager();
 // UI Elements
 const mainMenu = document.getElementById('mainMenu');
 const hudOverlay = document.getElementById('hudOverlay');
+const controlsHud = document.getElementById('controlsHud');
 const sectorBadge = document.getElementById('sectorBadge');
 const selectedSectorLabel = document.getElementById('selectedSectorLabel');
 
@@ -25,6 +26,12 @@ const howToPlayBtn = document.getElementById('howToPlayBtn');
 const soundBtn = document.getElementById('soundBtn');
 const soundState = document.getElementById('soundState');
 const menuBtn = document.getElementById('menuBtn');
+
+const rotateLeftBtn = document.getElementById('rotateLeftBtn');
+const rotateRightBtn = document.getElementById('rotateRightBtn');
+const powerDownBtn = document.getElementById('powerDownBtn');
+const powerUpBtn = document.getElementById('powerUpBtn');
+const resetBallBtn = document.getElementById('resetBallBtn');
 
 const levelSelectModal = document.getElementById('levelSelectModal');
 const closeLevelModal = document.getElementById('closeLevelModal');
@@ -63,6 +70,7 @@ function startGame() {
   mainMenu.classList.add('hidden');
   levelSelectModal.classList.add('hidden');
   hudOverlay.classList.remove('hidden');
+  controlsHud.classList.remove('hidden');
   sectorBadge.textContent = `${selectedSector.split(' — ')[0]} // 60 FPS`;
 }
 
@@ -70,6 +78,7 @@ function returnToMenu() {
   sound.playClick();
   isPlaying = false;
   hudOverlay.classList.add('hidden');
+  controlsHud.classList.add('hidden');
   mainMenu.classList.remove('hidden');
 }
 
@@ -166,7 +175,33 @@ window.addEventListener('resize', handleResize);
 handleResize();
 requestAnimationFrame(gameLoop);
 
-// Fan Controls: Drag to aim, Wheel or +/- to adjust strength, Q/E to rotate
+// On-screen direction, power, and reset buttons
+rotateLeftBtn.addEventListener('click', () => {
+  sound.playClick();
+  fans.rotateSelected(-0.18);
+});
+
+rotateRightBtn.addEventListener('click', () => {
+  sound.playClick();
+  fans.rotateSelected(0.18);
+});
+
+powerDownBtn.addEventListener('click', () => {
+  sound.playClick();
+  fans.adjustStrength(-0.15);
+});
+
+powerUpBtn.addEventListener('click', () => {
+  sound.playClick();
+  fans.adjustStrength(0.15);
+});
+
+resetBallBtn.addEventListener('click', () => {
+  sound.playClick();
+  ball.spawn(viewportWidth, viewportHeight);
+});
+
+// Fan Controls: Click/Tap to select, Drag to position in bay, Wheel or +/- for power, Q/E to rotate
 canvas.addEventListener('pointerdown', (e) => {
   if (!isPlaying) return;
   fans.handlePointerDown(e.clientX, e.clientY, viewportWidth, viewportHeight);
@@ -178,6 +213,10 @@ window.addEventListener('pointermove', (e) => {
 });
 
 window.addEventListener('pointerup', () => {
+  fans.handlePointerUp();
+});
+
+window.addEventListener('pointercancel', () => {
   fans.handlePointerUp();
 });
 

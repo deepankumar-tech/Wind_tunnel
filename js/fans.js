@@ -16,6 +16,7 @@ export class FanManager {
   initFromBays(fanBays) {
     this.fans = fanBays.map((bay, idx) => ({
       id: bay.id,
+      bay: { ...bay },
       nx: bay.x + bay.w / 2,
       ny: bay.y + bay.h / 2,
       radius: 22,
@@ -74,10 +75,16 @@ export class FanManager {
 
     const topWall = Math.max(36, height * 0.12);
     const playableH = height - topWall * 2;
-    const fx = fan.nx * width;
-    const fy = topWall + fan.ny * playableH;
 
-    fan.angle = Math.atan2(py - fy, px - fx);
+    // Convert pointer position to normalized coordinates and clamp within permitted fan bay
+    const rawNx = px / width;
+    const rawNy = (py - topWall) / playableH;
+
+    const padX = Math.min(0.02, fan.bay.w * 0.2);
+    const padY = Math.min(0.02, fan.bay.h * 0.2);
+
+    fan.nx = Math.max(fan.bay.x + padX, Math.min(fan.bay.x + fan.bay.w - padX, rawNx));
+    fan.ny = Math.max(fan.bay.y + padY, Math.min(fan.bay.y + fan.bay.h - padY, rawNy));
   }
 
   handlePointerUp() {
