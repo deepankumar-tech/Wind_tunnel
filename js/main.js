@@ -1,6 +1,7 @@
 import { WindTunnelBackground } from './background.js';
 import { SoundManager } from './audio.js';
 import { Level1Environment } from './level1.js';
+import { Level2Environment } from './level2.js';
 import { PhysicsWorld } from './physics.js';
 import { FanManager } from './fans.js';
 import { Level1Tutorial } from './tutorial.js';
@@ -11,9 +12,12 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const background = new WindTunnelBackground();
 const sound = new SoundManager();
 const level1 = new Level1Environment();
+const level2 = new Level2Environment();
 const physics = new PhysicsWorld();
 const fans = new FanManager();
 const tutorial = new Level1Tutorial();
+
+let activeLevel = level1;
 
 // UI Elements
 const mainMenu = document.getElementById('mainMenu');
@@ -79,11 +83,24 @@ function startGame() {
   isPlaying = true;
   levelCompleted = false;
   resetsUsed = 0;
-  level1.resetSuccess();
-  tutorial.reset();
-  tutorialBanner.textContent = tutorial.getInstruction();
-  skipTutorialBtn.classList.remove('hidden');
-  fans.initFromBays(level1.fanBays);
+
+  activeLevel = selectedSector.startsWith('SECTOR 02') ? level2 : level1;
+  activeLevel.resetSuccess();
+
+  if (activeLevel === level1) {
+    tutorial.reset();
+    skipTutorialBtn.classList.remove('hidden');
+  } else {
+    tutorial.skip();
+    skipTutorialBtn.classList.add('hidden');
+  }
+
+  tutorialBanner.textContent =
+    activeLevel === level2
+      ? 'SECTOR 02: Navigate narrow passages & moving blockers to reach TARGET!'
+      : tutorial.getInstruction();
+
+  fans.initFromBays(activeLevel.fanBays);
   physics.spawnAll(viewportWidth, viewportHeight);
   mainMenu.classList.add('hidden');
   levelSelectModal.classList.add('hidden');
@@ -160,35 +177,37 @@ document.querySelectorAll('.btn, .level-card, .hud-btn').forEach((el) => {
 function update(dt) {
   background.update(dt, viewportWidth, viewportHeight);
   if (isPlaying && !levelCompleted) {
-    level1.update(dt);
+    activeLevel.update(dt);
     tutorial.update(dt);
     fans.update(dt, viewportWidth, viewportHeight, physics.balls);
-    physics.update(dt, viewportWidth, viewportHeight, [
-      ...level1.platforms,
-      ...level1.obstacles,
-    ]);
 
-    const hitBall = physics.balls.find((b) => level1.isBallInTarget(b, viewportWidth, viewportHeight));
+    const colliders = activeLevel.getColliders
+      ? activeLevel.getColliders()
+      : [...activeLevel.platforms, ...activeLevel.obstacles];
+
+    physics.update(dt, viewportWidth, viewportHeight, colliders);
+
+    const hitBall = physics.balls.find((b) => activeLevel.isBallInTarget(b, viewportWidth, viewportHeight));
     if (hitBall) {
       levelCompleted = true;
       sound.playClick();
-      level1.triggerSuccess(hitBall.x, hitBall.y);
+      activeLevel.triggerSuccess(hitBall.x, hitBall.y);
       const score = Math.max(300, 1000 - resetsUsed * 100 + (tutorial.active ? 250 : 0));
       completionScore.textContent = String(score);
       levelCompleteModal.classList.remove('hidden');
     }
   } else if (isPlaying && levelCompleted) {
-    level1.update(dt);
+    activeLevel.update(dt);
   }
 }
 
 function render() {
   background.render(ctx, viewportWidth, viewportHeight);
   if (isPlaying) {
-    level1.render(ctx, viewportWidth, viewportHeight);
+    activeLevel.render(ctx, viewportWidth, viewportHeight);
     fans.render(ctx, viewportWidth, viewportHeight);
     physics.render(ctx);
-    tutorial.render(ctx, viewportWidth, viewportHeight, fans, level1);
+    tutorial.render(ctx, viewportWidth, viewportHeight, fans, activeLevel);
   }
 }
 
@@ -250,7 +269,7 @@ resetBallBtn.addEventListener('click', () => {
   sound.playClick();
   resetsUsed += 1;
   levelCompleted = false;
-  level1.resetSuccess();
+  activeLevel.resetSuccess();
   levelCompleteModal.classList.add('hidden');
   physics.spawnAll(viewportWidth, viewportHeight);
 });
