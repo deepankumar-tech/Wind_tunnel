@@ -3,6 +3,7 @@ import { SoundManager } from './audio.js';
 import { Level1Environment } from './level1.js';
 import { PhysicsWorld } from './physics.js';
 import { FanManager } from './fans.js';
+import { Level1Tutorial } from './tutorial.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -12,6 +13,7 @@ const sound = new SoundManager();
 const level1 = new Level1Environment();
 const physics = new PhysicsWorld();
 const fans = new FanManager();
+const tutorial = new Level1Tutorial();
 
 // UI Elements
 const mainMenu = document.getElementById('mainMenu');
@@ -26,6 +28,8 @@ const howToPlayBtn = document.getElementById('howToPlayBtn');
 const soundBtn = document.getElementById('soundBtn');
 const soundState = document.getElementById('soundState');
 const menuBtn = document.getElementById('menuBtn');
+const skipTutorialBtn = document.getElementById('skipTutorialBtn');
+const tutorialBanner = document.getElementById('tutorialBanner');
 
 const rotateLeftBtn = document.getElementById('rotateLeftBtn');
 const rotateRightBtn = document.getElementById('rotateRightBtn');
@@ -71,6 +75,9 @@ function startGame() {
   sound.playClick();
   isPlaying = true;
   levelCompleted = false;
+  tutorial.reset();
+  tutorialBanner.textContent = tutorial.getInstruction();
+  skipTutorialBtn.classList.remove('hidden');
   fans.initFromBays(level1.fanBays);
   physics.spawnAll(viewportWidth, viewportHeight);
   mainMenu.classList.add('hidden');
@@ -149,6 +156,7 @@ function update(dt) {
   background.update(dt, viewportWidth, viewportHeight);
   if (isPlaying && !levelCompleted) {
     level1.update(dt);
+    tutorial.update(dt);
     fans.update(dt, viewportWidth, viewportHeight, physics.balls);
     physics.update(dt, viewportWidth, viewportHeight, [
       ...level1.platforms,
@@ -169,6 +177,7 @@ function render() {
     level1.render(ctx, viewportWidth, viewportHeight);
     fans.render(ctx, viewportWidth, viewportHeight);
     physics.render(ctx);
+    tutorial.render(ctx, viewportWidth, viewportHeight, fans, level1);
   }
 }
 
@@ -190,25 +199,40 @@ window.addEventListener('resize', handleResize);
 handleResize();
 requestAnimationFrame(gameLoop);
 
+skipTutorialBtn.addEventListener('click', () => {
+  sound.playClick();
+  tutorial.skip();
+  tutorialBanner.textContent = tutorial.getInstruction();
+  skipTutorialBtn.classList.add('hidden');
+});
+
 // On-screen direction, power, and reset buttons
 rotateLeftBtn.addEventListener('click', () => {
   sound.playClick();
   fans.rotateSelected(-0.18);
+  tutorial.onFanRotated();
+  tutorialBanner.textContent = tutorial.getInstruction();
 });
 
 rotateRightBtn.addEventListener('click', () => {
   sound.playClick();
   fans.rotateSelected(0.18);
+  tutorial.onFanRotated();
+  tutorialBanner.textContent = tutorial.getInstruction();
 });
 
 powerDownBtn.addEventListener('click', () => {
   sound.playClick();
   fans.adjustStrength(-0.15);
+  tutorial.onPowerAdjusted();
+  tutorialBanner.textContent = tutorial.getInstruction();
 });
 
 powerUpBtn.addEventListener('click', () => {
   sound.playClick();
   fans.adjustStrength(0.15);
+  tutorial.onPowerAdjusted();
+  tutorialBanner.textContent = tutorial.getInstruction();
 });
 
 resetBallBtn.addEventListener('click', () => {
@@ -224,12 +248,19 @@ completeMenuBtn.addEventListener('click', returnToMenu);
 // Fan Controls: Click/Tap to select, Drag to position in bay, Wheel or +/- for power, Q/E to rotate
 canvas.addEventListener('pointerdown', (e) => {
   if (!isPlaying) return;
-  fans.handlePointerDown(e.clientX, e.clientY, viewportWidth, viewportHeight);
+  if (fans.handlePointerDown(e.clientX, e.clientY, viewportWidth, viewportHeight)) {
+    tutorial.onFanSelected();
+    tutorialBanner.textContent = tutorial.getInstruction();
+  }
 });
 
 window.addEventListener('pointermove', (e) => {
   if (!isPlaying) return;
-  fans.handlePointerMove(e.clientX, e.clientY, viewportWidth, viewportHeight);
+  if (fans.isDragging) {
+    fans.handlePointerMove(e.clientX, e.clientY, viewportWidth, viewportHeight);
+    tutorial.onFanDragged();
+    tutorialBanner.textContent = tutorial.getInstruction();
+  }
 });
 
 window.addEventListener('pointerup', () => {
@@ -246,6 +277,8 @@ canvas.addEventListener(
     if (!isPlaying) return;
     e.preventDefault();
     fans.adjustStrength(e.deltaY < 0 ? 0.1 : -0.1);
+    tutorial.onPowerAdjusted();
+    tutorialBanner.textContent = tutorial.getInstruction();
   },
   { passive: false }
 );
@@ -254,15 +287,20 @@ window.addEventListener('keydown', (e) => {
   if (!isPlaying) return;
   if (e.key === 'q' || e.key === 'Q' || e.key === 'ArrowLeft') {
     fans.rotateSelected(-0.12);
+    tutorial.onFanRotated();
   } else if (e.key === 'e' || e.key === 'E' || e.key === 'ArrowRight') {
     fans.rotateSelected(0.12);
+    tutorial.onFanRotated();
   } else if (e.key === '+' || e.key === '=' || e.key === 'ArrowUp') {
     fans.adjustStrength(0.1);
+    tutorial.onPowerAdjusted();
   } else if (e.key === '-' || e.key === '_' || e.key === 'ArrowDown') {
     fans.adjustStrength(-0.1);
+    tutorial.onPowerAdjusted();
   } else if (e.key === 'r' || e.key === 'R') {
     levelCompleted = false;
     levelCompleteModal.classList.add('hidden');
     physics.spawnAll(viewportWidth, viewportHeight);
   }
+  tutorialBanner.textContent = tutorial.getInstruction();
 });
