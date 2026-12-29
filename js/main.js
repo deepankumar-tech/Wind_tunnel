@@ -67,8 +67,14 @@ const replayBtn = document.getElementById('replayBtn');
 const completeMenuBtn = document.getElementById('completeMenuBtn');
 
 const levelFailedModal = document.getElementById('levelFailedModal');
+const failedScore = document.getElementById('failedScore');
 const retryBtn = document.getElementById('retryBtn');
 const failMenuBtn = document.getElementById('failMenuBtn');
+
+const pauseModal = document.getElementById('pauseModal');
+const resumeBtn = document.getElementById('resumeBtn');
+const pauseRestartBtn = document.getElementById('pauseRestartBtn');
+const pauseMenuBtn = document.getElementById('pauseMenuBtn');
 
 const LEVEL2_TIME_LIMIT = 45; // seconds (challenging but fair)
 
@@ -151,6 +157,7 @@ function startGame() {
   levelSelectModal.classList.add('hidden');
   levelCompleteModal.classList.add('hidden');
   levelFailedModal.classList.add('hidden');
+  pauseModal.classList.add('hidden');
   hudOverlay.classList.remove('hidden');
   controlsHud.classList.remove('hidden');
   sectorBadge.textContent = selectedSector.split(' — ')[0];
@@ -167,6 +174,7 @@ function returnToMenu() {
   controlsHud.classList.add('hidden');
   levelCompleteModal.classList.add('hidden');
   levelFailedModal.classList.add('hidden');
+  pauseModal.classList.add('hidden');
   mainMenu.classList.remove('hidden');
 }
 
@@ -242,6 +250,7 @@ function update(dt) {
       if (level2TimeRemaining <= 0) {
         levelFailed = true;
         sound.playClick();
+        failedScore.textContent = '0';
         levelFailedModal.classList.remove('hidden');
         return;
       }
@@ -304,12 +313,19 @@ window.addEventListener('resize', handleResize);
 handleResize();
 requestAnimationFrame(gameLoop);
 
-pauseBtn.addEventListener('click', () => {
+function togglePause() {
+  if (!isPlaying || levelCompleted || levelFailed) return;
   sound.playClick();
   isPaused = !isPaused;
   pauseBtn.textContent = isPaused ? 'RESUME' : 'PAUSE';
+  pauseModal.classList.toggle('hidden', !isPaused);
   updateHudStatus();
-});
+}
+
+pauseBtn.addEventListener('click', togglePause);
+resumeBtn.addEventListener('click', togglePause);
+pauseRestartBtn.addEventListener('click', startGame);
+pauseMenuBtn.addEventListener('click', returnToMenu);
 
 hudRestartBtn.addEventListener('click', startGame);
 

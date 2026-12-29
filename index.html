@@ -31,17 +31,37 @@
       </div>
     </header>
 
+    <!-- Pause Overlay -->
+    <section id="pauseModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="pauseTitle">GAME PAUSED</h2>
+        </div>
+        <p class="complete-text">
+          Simulation paused. Physics and timer are frozen.
+        </p>
+        <div class="modal-actions">
+          <button id="resumeBtn" class="btn btn-primary" type="button">RESUME</button>
+          <button id="pauseRestartBtn" class="btn" type="button">RESTART</button>
+          <button id="pauseMenuBtn" class="btn" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Level Failed Overlay -->
     <section id="levelFailedModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="failedTitle">
       <div class="modal-card">
         <div class="modal-header">
-          <h2 id="failedTitle" style="color: #ef4444;">TIME EXPIRED</h2>
+          <h2 id="failedTitle" style="color: #ef4444;">GAME OVER // TIME EXPIRED</h2>
         </div>
         <p class="complete-text">
           Time ran out before an object reached the TARGET zone. Adjust your fans and try again!
         </p>
+        <div class="score-display" style="font-family: Consolas, monospace; color: #ef4444; font-size: 1rem; letter-spacing: 0.1em;">
+          FINAL SCORE: <strong id="failedScore">0</strong>
+        </div>
         <div class="modal-actions">
-          <button id="retryBtn" class="btn btn-primary" type="button">RESTART</button>
+          <button id="retryBtn" class="btn btn-primary" type="button">RETRY</button>
           <button id="failMenuBtn" class="btn" type="button">MAIN MENU</button>
         </div>
       </div>
