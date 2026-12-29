@@ -5,6 +5,7 @@ import { Level2Environment } from './level2.js';
 import { PhysicsWorld } from './physics.js';
 import { FanManager } from './fans.js';
 import { Level1Tutorial } from './tutorial.js';
+import { ScoreManager } from './score.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -16,6 +17,7 @@ const level2 = new Level2Environment();
 const physics = new PhysicsWorld();
 const fans = new FanManager();
 const tutorial = new Level1Tutorial();
+const scoreManager = new ScoreManager();
 
 let activeLevel = level1;
 
@@ -53,6 +55,8 @@ const closeHowToConfirm = document.getElementById('closeHowToConfirm');
 
 const levelCompleteModal = document.getElementById('levelCompleteModal');
 const completionScore = document.getElementById('completionScore');
+const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+const scoreBreakdown = document.getElementById('scoreBreakdown');
 const nextLevelBtn = document.getElementById('nextLevelBtn');
 const replayBtn = document.getElementById('replayBtn');
 const completeMenuBtn = document.getElementById('completeMenuBtn');
@@ -93,6 +97,7 @@ function startGame() {
   levelCompleted = false;
   levelFailed = false;
   resetsUsed = 0;
+  scoreManager.resetRun();
 
   activeLevel = selectedSector.startsWith('SECTOR 02') ? level2 : level1;
   activeLevel.resetSuccess();
@@ -198,6 +203,7 @@ function update(dt) {
   if (isPlaying && !levelCompleted && !levelFailed) {
     activeLevel.update(dt);
     tutorial.update(dt);
+    scoreManager.update(dt);
     fans.update(dt, viewportWidth, viewportHeight, physics.balls);
 
     if (activeLevel === level2) {
@@ -225,9 +231,17 @@ function update(dt) {
       levelCompleted = true;
       sound.playClick();
       activeLevel.triggerSuccess(hitBall.x, hitBall.y);
-      const timeBonus = activeLevel === level2 ? Math.round(level2TimeRemaining * 15) : 0;
-      const score = Math.max(300, 1000 - resetsUsed * 100 + (tutorial.active ? 250 : 0) + timeBonus);
-      completionScore.textContent = String(score);
+      const sectorKey = selectedSector.split(' — ')[0];
+      const result = scoreManager.finalizeLevel(sectorKey, {
+        isLevel2: activeLevel === level2,
+        timeRemaining: level2TimeRemaining,
+        tutorialBonus: tutorial.active,
+      });
+      if (result) {
+        completionScore.textContent = String(result.total);
+        bestScoreDisplay.textContent = String(result.best);
+        scoreBreakdown.textContent = `Redirect: +${result.redirectPoints} | Speed: +${result.speedBonus} | Efficiency: +${result.efficiencyBonus}`;
+      }
       levelCompleteModal.classList.remove('hidden');
     }
   } else if (isPlaying && levelCompleted) {
@@ -274,6 +288,7 @@ skipTutorialBtn.addEventListener('click', () => {
 rotateLeftBtn.addEventListener('click', () => {
   sound.playClick();
   fans.rotateSelected(-0.18);
+  scoreManager.recordFanAdjustment();
   tutorial.onFanRotated();
   tutorialBanner.textContent = tutorial.getInstruction();
 });
@@ -281,6 +296,7 @@ rotateLeftBtn.addEventListener('click', () => {
 rotateRightBtn.addEventListener('click', () => {
   sound.playClick();
   fans.rotateSelected(0.18);
+  scoreManager.recordFanAdjustment();
   tutorial.onFanRotated();
   tutorialBanner.textContent = tutorial.getInstruction();
 });
@@ -288,6 +304,7 @@ rotateRightBtn.addEventListener('click', () => {
 powerDownBtn.addEventListener('click', () => {
   sound.playClick();
   fans.adjustStrength(-0.15);
+  scoreManager.recordFanAdjustment();
   tutorial.onPowerAdjusted();
   tutorialBanner.textContent = tutorial.getInstruction();
 });
@@ -295,6 +312,7 @@ powerDownBtn.addEventListener('click', () => {
 powerUpBtn.addEventListener('click', () => {
   sound.playClick();
   fans.adjustStrength(0.15);
+  scoreManager.recordFanAdjustment();
   tutorial.onPowerAdjusted();
   tutorialBanner.textContent = tutorial.getInstruction();
 });
@@ -302,6 +320,7 @@ powerUpBtn.addEventListener('click', () => {
 resetBallBtn.addEventListener('click', () => {
   sound.playClick();
   resetsUsed += 1;
+  scoreManager.recordReset();
   levelCompleted = false;
   activeLevel.resetSuccess();
   levelCompleteModal.classList.add('hidden');
